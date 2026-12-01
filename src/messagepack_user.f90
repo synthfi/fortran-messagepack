@@ -263,15 +263,19 @@ module messagepack_user
 
             integer(kind=int64) :: numbytes
 
+            character(len=128) :: msg
+
             call this%unpack_buf(buffer, mpv, numbytes)
             if (numbytes < size(buffer) .and. this%extra_bytes) then
                 ! configurable error
                 this%fail_flag = .true.
-                write(this%error_message, '(i0) (A)') size(buffer) - numbytes, ' extra bytes unused'
+                write(msg, '(i0, A)') size(buffer) - numbytes, ' extra bytes unused'
+                this%error_message = trim(msg)
             else if (numbytes > size(buffer)) then
                 this%fail_flag = .true. ! bug within reporting byte mechanism
-                write(this%error_message, '(A) (i0)') "internal error. number of bytes exceeds buffer size by: ", &
+                write(msg, '(A, i0)') "internal error. number of bytes exceeds buffer size by: ", &
                 numbytes - size(buffer)
+                this%error_message = trim(msg)
             end if
         end subroutine
 
@@ -296,7 +300,7 @@ module messagepack_user
 
             if (numbytes > size(buffer)) then
                 this%fail_flag = .true. ! bug within reporting byte mechanism
-                write(this%error_message, '(A) (i0)') "internal error. number of bytes exceeds buffer size by: ", &
+                write(this%error_message, '(A, i0)') "internal error. number of bytes exceeds buffer size by: ", &
                 numbytes - size(buffer)
             end if
         end subroutine

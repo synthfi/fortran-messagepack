@@ -154,6 +154,20 @@ program unpacking
     end if
     print *, "[Info: Fixstr test succeeded"
 
+    ! str8 test
+    !
+    allocate(stream(3))
+    stream(1) = MP_S8
+    stream(2) = 1 ! 0x01
+    stream(3) = 61 ! 0x61
+    call mp%unpack(stream, mpv)
+    deallocate(stream)
+    if (mp%failed()) then
+        print *, "[Error: str8 failed"
+        print *, mp%error_message
+        stop 1
+    end if
+
     ! fixarray test: 3 elements
     ! - positive fix int = 12
     ! - negative fix int = -3

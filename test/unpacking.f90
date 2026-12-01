@@ -168,6 +168,17 @@ program unpacking
         stop 1
     end if
 
+    ! str 8 test: invalid
+    allocate(stream(2))
+    stream(1) = MP_S8
+    stream(2) = 1 ! 0x01
+    call mp%unpack(stream, mpv)
+    deallocate(stream)
+    if (.not. mp%failed()) then
+        print *, "[Error: invalid str8 failed"
+        stop 1
+    end if
+
     ! fixarray test: 3 elements
     ! - positive fix int = 12
     ! - negative fix int = -3

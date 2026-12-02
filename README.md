@@ -2,11 +2,11 @@
 Library for [MessagePack](https://msgpack.org/) support in fortran.
 
 ## Supported Build Systems
-| Build System | Targets | Known Working Versions |
+| Build System | Targets |
 | --- | --- | --- |
-| Meson | messagepack | 1.3.2 |
-| CMake | messagepack | 3.28.3 |
-| FPM | . | 0.10.1, alpha |
+| Meson | messagepack |
+| CMake | messagepack |
+| FPM | . |
 
 Known to work with `gfortran` 13.3.0 and above.
 

@@ -296,14 +296,17 @@ module messagepack_user
 
             logical :: successful
 
+            character(len=128) :: msg
+
             this%fail_flag = .false.
             call this%unpack_value(buffer, numbytes, mpv, successful)
             this%fail_flag = .not.(successful)
 
             if (numbytes > size(buffer)) then
                 this%fail_flag = .true. ! bug within reporting byte mechanism
-                write(this%error_message, '(A, i0)') "internal error. number of bytes exceeds buffer size by: ", &
+                write(msg, '(A, i0)') "internal error. number of bytes exceeds buffer size by: ", &
                 numbytes - size(buffer)
+                this%error_message = trim(msg)
             end if
         end subroutine
 

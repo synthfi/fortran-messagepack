@@ -77,7 +77,7 @@ program packing
     deallocate(int_test)
     print *, "[Info: NFI packing test succeeded"
 
-    ! Str8 test
+    ! str8 test
     allocate(character(len=163) :: small_text)
     small_text = "It's a dangerous business, Frodo, going "
     small_text = small_text // "out your door. You step onto the road, a"
@@ -119,6 +119,12 @@ program packing
     deallocate(str_test)
     deallocate(small_text)
     print *, "[Info: Str8 packing test succeeded"
+
+    ! TODO
+    ! str16 test
+
+    ! TODO
+    ! str32 test
 
     ! fixarray test
     arr_test = mp_arr_type(4)

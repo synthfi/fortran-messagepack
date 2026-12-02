@@ -155,11 +155,10 @@ program unpacking
     print *, "[Info: Fixstr test succeeded"
 
     ! str8 test
-    !
     allocate(stream(3))
     stream(1) = MP_S8
-    stream(2) = 1 ! 0x01
-    stream(3) = 61 ! 0x61
+    stream(2) = 1 ! 1 value
+    stream(3) = 97 ! 0x61, a in ASCII
     call mp%unpack(stream, mpv)
     deallocate(stream)
     if (mp%failed()) then
@@ -167,17 +166,34 @@ program unpacking
         print *, mp%error_message
         stop 1
     end if
+    if (.not. is_str(mpv)) then
+        print *, "[Error: str8 is not a string"
+        stop 1
+    end if
+    call get_str(mpv, stmp, status)
+    if (stmp /= "a") then
+        print *, "[Error: str8 unpacked '", stmp, "' instead of 'a'"
+        stop 1
+    end if
+    print *, "[Info: str8 test succeeded"
 
-    ! str 8 test: invalid
+    ! str8 test: invalid
     allocate(stream(2))
     stream(1) = MP_S8
-    stream(2) = 1 ! 0x01
+    stream(2) = 1
     call mp%unpack(stream, mpv)
     deallocate(stream)
     if (.not. mp%failed()) then
         print *, "[Error: invalid str8 failed"
         stop 1
     end if
+    print *, "[Info: str8 invalid test succeeded"
+
+    ! TODO
+    ! str16 test
+
+    ! TODO
+    ! str32 test
 
     ! fixarray test: 3 elements
     ! - positive fix int = 12

@@ -263,15 +263,21 @@ module messagepack_user
 
             integer(kind=int64) :: numbytes
 
+            character(len=128) :: msg
+
+            if (allocated(this%error_message)) deallocate(this%error_message)
+
             call this%unpack_buf(buffer, mpv, numbytes)
             if (numbytes < size(buffer) .and. this%extra_bytes) then
                 ! configurable error
                 this%fail_flag = .true.
-                write(this%error_message, '(i0) (A)') size(buffer) - numbytes, ' extra bytes unused'
+                write(msg, '(i0, A)') size(buffer) - numbytes, ' extra bytes unused'
+                this%error_message = trim(msg)
             else if (numbytes > size(buffer)) then
                 this%fail_flag = .true. ! bug within reporting byte mechanism
-                write(this%error_message, '(A) (i0)') "internal error. number of bytes exceeds buffer size by: ", &
+                write(msg, '(A, i0)') "internal error. number of bytes exceeds buffer size by: ", &
                 numbytes - size(buffer)
+                this%error_message = trim(msg)
             end if
         end subroutine
 
@@ -290,14 +296,17 @@ module messagepack_user
 
             logical :: successful
 
+            character(len=128) :: msg
+
             this%fail_flag = .false.
             call this%unpack_value(buffer, numbytes, mpv, successful)
             this%fail_flag = .not.(successful)
 
             if (numbytes > size(buffer)) then
                 this%fail_flag = .true. ! bug within reporting byte mechanism
-                write(this%error_message, '(A) (i0)') "internal error. number of bytes exceeds buffer size by: ", &
+                write(msg, '(A, i0)') "internal error. number of bytes exceeds buffer size by: ", &
                 numbytes - size(buffer)
+                this%error_message = trim(msg)
             end if
         end subroutine
 
@@ -946,7 +955,7 @@ module messagepack_user
                     val_char(i:i) = transfer(buffer(2 + i), 'a')
                 end do
                 mpv = mp_str_type(val_char)
-                byteadvance = 1 + val_int16
+                byteadvance = 2 + val_int16
             case (MP_S16)
                 val_int16 = bytes_be_to_int_2(buffer(2:3), this%is_little_endian)
                 val_int32 = int16_as_unsigned(val_int16)
@@ -956,7 +965,7 @@ module messagepack_user
                     val_char(i:i) = transfer(buffer(3 + i), 'a')
                 end do
                 mpv = mp_str_type(val_char)
-                byteadvance = 1 + val_int32
+                byteadvance = 3 + val_int32
             case (MP_S32)
                 val_int32 = bytes_be_to_int_4(buffer(2:5), this%is_little_endian)
                 val_int64 = int32_as_unsigned(val_int32)
@@ -966,7 +975,7 @@ module messagepack_user
                     val_char(i_64:i_64) = transfer(buffer(3 + i_64), 'a')
                 end do
                 mpv = mp_str_type(val_char)
-                byteadvance = 1_int64 + val_int64
+                byteadvance = 5_int64 + val_int64
             case (MP_A16)
                 val_int16 = bytes_be_to_int_2(buffer(2:3), this%is_little_endian)
                 val_int32 = int16_as_unsigned(val_int16)

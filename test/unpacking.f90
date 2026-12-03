@@ -154,6 +154,102 @@ program unpacking
     end if
     print *, "[Info: Fixstr test succeeded"
 
+    ! str8 test
+    allocate(stream(3))
+    stream(1) = MP_S8
+    stream(2) = 1 ! 1 value
+    stream(3) = 97 ! 0x61, a in ASCII
+    call mp%unpack(stream, mpv)
+    deallocate(stream)
+    if (mp%failed()) then
+        print *, "[Error: str8 failed"
+        print *, mp%error_message
+        stop 1
+    end if
+    if (.not. is_str(mpv)) then
+        print *, "[Error: str8 is not a string"
+        stop 1
+    end if
+    call get_str(mpv, stmp, status)
+    if (stmp /= "a") then
+        print *, "[Error: str8 unpacked '", stmp, "' instead of 'a'"
+        stop 1
+    end if
+    print *, "[Info: str8 test succeeded"
+
+    ! str8 test: invalid
+    allocate(stream(2))
+    stream(1) = MP_S8
+    stream(2) = 1
+    call mp%unpack(stream, mpv)
+    deallocate(stream)
+    if (.not. mp%failed()) then
+        print *, "[Error: invalid str8 failed"
+        stop 1
+    end if
+    print *, "[Info: str8 invalid test succeeded"
+
+    ! str8 larger test: '12345678901234567890123456789012'
+    ! from leo-gan.github.io
+    allocate(stream(34))
+    stream(1) = MP_S8
+    stream(2) = 32
+    stream(3) = 49 ! 0x31 '1'
+    stream(4) = 50 ! 0x32 '2'
+    stream(5) = 51 ! 0x33 '3'
+    stream(6) = 52 ! 0x34 '4'
+    stream(7) = 53 ! 0x35 '5'
+    stream(8) = 54 ! 0x36 '6'
+    stream(9) = 55 ! 0x37 '7'
+    stream(10) = 56 ! 0x38 '8'
+    stream(11) = 57 ! 0x39 '9'
+    stream(12) = 48 ! 0x30 '0'
+    stream(13) = 49 ! 0x31 '1'
+    stream(14) = 50 ! 0x32 '2'
+    stream(15) = 51 ! 0x33 '3'
+    stream(16) = 52 ! 0x34 '4'
+    stream(17) = 53 ! 0x35 '5'
+    stream(18) = 54 ! 0x36 '6'
+    stream(19) = 55 ! 0x37 '7'
+    stream(20) = 56 ! 0x38 '8'
+    stream(21) = 57 ! 0x39 '9'
+    stream(22) = 48 ! 0x30 '0'
+    stream(23) = 49 ! 0x31 '1'
+    stream(24) = 50 ! 0x32 '2'
+    stream(25) = 51 ! 0x33 '3'
+    stream(26) = 52 ! 0x34 '4'
+    stream(27) = 53 ! 0x35 '5'
+    stream(28) = 54 ! 0x36 '6'
+    stream(29) = 55 ! 0x37 '7'
+    stream(30) = 56 ! 0x38 '8'
+    stream(31) = 57 ! 0x39 '9'
+    stream(32) = 48 ! 0x30 '0'
+    stream(33) = 49 ! 0x31 '1'
+    stream(34) = 50 ! 0x32 '2'
+    call mp%unpack(stream, mpv)
+    deallocate(stream)
+    if (mp%failed()) then
+        print *, "[Error: str8 larger test failed"
+        print *, mp%error_message
+        stop 1
+    end if
+    if (.not. is_str(mpv)) then
+        print *, "[Error: str8 larger is not a string"
+        stop 1
+    end if
+    call get_str(mpv, stmp, status)
+    if (stmp /= "12345678901234567890123456789012") then
+        print *, "[Error: str8 larger unpacked text is '", stmp, &
+            "' instead of 12345678901234567890123456789012"
+        stop 1
+    end if
+
+    ! TODO
+    ! str16 test
+
+    ! TODO
+    ! str32 test
+
     ! fixarray test: 3 elements
     ! - positive fix int = 12
     ! - negative fix int = -3
